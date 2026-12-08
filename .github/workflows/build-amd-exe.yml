@@ -1,0 +1,51 @@
+name: Build LarpCity AMD exe (clean)
+
+# Compila larp.exe DESDE la source v1.2.4-amd (el canal AMD de LarpCity) y lo
+# publica como release PUBLICA para poder sustituir el exe del package v1.2.4-amd
+# por uno verificado desde source. Sin tokens: usa GITHUB_TOKEN del runner.
+
+on:
+  push:
+    branches: [amd-clean]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build AMD (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary (larp)
+        run: cargo build --release -p larp
+
+      - name: Publish as public release (amd-latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: amd-latest
+          name: LarpCity Windows x64 AMD - larp.exe (clean build, v1.2.4-amd source)
+          body: |
+            Clean build compiled from the v1.2.4-amd source (AMD channel).
+
+            How to use:
+            1. Download the v1.2.4-amd FULL package from the community release
+               (larpcity/larp) and extract it.
+            2. Replace `bin\larp.exe` inside it with this exe.
+            3. Keep the rest of the package as-is (shader-replace\, fsr\, .cmd launchers).
+            4. Verify this exe's SHA256 against this release page before running.
+
+            This replaces the community-compiled larp.exe with a source-verified one.
+          files: target/release/larp.exe
+          overwrite: true
+          fail_on_unmatched: true
+          draft: false
+          prerelease: false
