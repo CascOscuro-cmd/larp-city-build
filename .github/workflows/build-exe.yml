@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,3 +32,15 @@ jobs:
           name: larp-city-exe
           path: target/release/larp.exe
           retention-days: 7
+
+      - name: Publish exe as public GitHub Release (tokenless download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: LarpCity Windows x64 (latest build)
+          body: "Latest LarpCity Windows build. Auto-published from main."
+          files: target/release/larp.exe
+          overwrite: true
+          fail_on_unmatched: true
+          draft: false
+          prerelease: false
