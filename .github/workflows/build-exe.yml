@@ -1,0 +1,34 @@
+name: Build LarpCity exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary
+        run: cargo build --release -p larp
+
+      - name: Upload exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: larp-city-exe
+          path: target/release/larp.exe
+          retention-days: 7
